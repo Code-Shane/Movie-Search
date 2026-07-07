@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SS Movie Nexus</title>
+
+  <style>
+    :root {
+      --bg-main: #05060a;
+      --bg-panel: #0b0d14;
+      --accent: #00f5ff;
+      --accent-soft: rgba(0,245,255,0.25);
+      --accent-secondary: #ff2e63;
+      --text-main: #f5f7ff;
+      --text-muted: #8b90a5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #101322 0, #05060a 55%);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top bar with SS branding */
+    header {
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      backdrop-filter: blur(12px);
+      background: linear-gradient(to right, rgba(5,6,10,0.9), rgba(5,6,10,0.6));
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ss-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 0%, #00f5ff 0, #05060a 55%);
+      border: 1px solid var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      font-weight: 700;
+      letter-spacing: 1px;
+      font-size: 18px;
+      box-shadow: 0 0 18px rgba(0,245,255,0.35);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .controls input,
+    .controls button,
+    .controls select {
+      padding: 9px 12px;
+      font-size: 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(11,13,20,0.9);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .controls input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .controls button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      border: none;
+      color: #05060a;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(0,245,255,0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .controls button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(0,245,255,0.5);
+    }
+
+    main {
+      flex: 1;
+      padding: 24px 40px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 28px;
+    }
+
+    section h2 {
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    #movieContainer,
+    #favoritesContainer,
+    #trendingContainer {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    /* Movie cards */
+    .movie-card {
+      background: radial-gradient(circle at top, #151827 0, #090b12 60%);
+      padding: 14px;
+      border-radius: 14px;
+      text-align: left;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+
+    .movie-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at top, rgba(0,245,255,0.18), transparent 55%);
+      opacity: 0;
+      transition: opacity .25s ease;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.7);
+      border-color: var(--accent-soft);
+    }
+
+    .movie-card:hover::before {
+      opacity: 1;
+    }
+
+    .movie-card img {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      object-fit: cover;
+      height: 280px;
+      background: #05060a;
+    }
+
+    .movie-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .movie-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(0,0,0,0.9), rgba(0,0,0,0.95));
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .modal-content {
+      background: linear-gradient(145deg, #0b0d14, #151827);
+      padding: 22px;
+      border-radius: 18px;
+      max-width: 780px;
+      width: 100%;
+      color: var(--text-main);
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.9);
+      animation: slideUp .35s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: 26px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: color .15s ease, transform .15s ease;
+    }
+
+    .close-btn:hover {
+      color: var(--accent);
+      transform: scale(1.1);
+    }
+
+    .details-flex {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .details-flex img {
+      width: 220px;
+      border-radius: 12px;
+      box-shadow: 0 0 18px rgba(0,0,0,0.8);
+    }
+
+    .details-flex h2 {
+      margin-top: 0;
+      font-size: 22px;
+    }
+
+    .details-flex p {
+      margin: 4px 0;
+      font-size: 13px;
+    }
+
+    .fav-btn {
+      margin-top: 12px;
+      padding: 9px 14px;
+      background: linear-gradient(135deg, var(--accent-secondary), var(--accent));
+      border: none;
+      color: #05060a;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 0 16px rgba(255,46,99,0.45);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fav-btn span {
+      font-size: 16px;
+    }
+
+    .plot-text {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      background: #05060a;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    footer span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .controls {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+
+      main {
+        padding: 18px 18px 30px;
+      }
+
+      .details-flex {
+        flex-direction: column;
+      }
+
+      .details-flex img {
+        width: 100%;
+        max-width: 260px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">
+      <div class="ss-logo">SS</div>
+      <div class="brand-text">
+        <h1>Movie Nexus</h1>
+        <p>Futuristic lookup • Powered by OMDb • Branded by Shane Sorrells</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input id="searchInput" type="text" placeholder="Search for a movie..." />
+      <button id="searchBtn">Search</button>
+      <select id="sortFilter">
+        <option value="az">A → Z</option>
+        <option value="za">Z → A</option>
+        <option value="newest">Newest → Oldest</option>
+        <option value="oldest">Oldest → Newest</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <section id="trendingSection">
+      <h2>Trending Grid</h2>
+      <div id="trendingContainer"></div>
+    </section>
+
+    <section>
+      <h2>Search Results</h2>
+      <div id="movieContainer"></div>
+    </section>
+
+    <section id="favoritesSection">
+      <h2>Favorites Vault</h2>
+      <div id="favoritesContainer"></div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 SS Movie Nexus — <span>Built by Shane Sorrells</span>
+  </footer>
+
+  <!-- Movie Details Modal -->
+  <div id="detailsModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <div id="detailsContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_KEY = "e266a4b7";
+    const USER_ID = "shane-sorrells"; // placeholder for backend integration
+    const movieContainer = document.getElementById("movieContainer");
+    const searchBtn = document.getElementById("searchBtn");
+    const searchInput = document.getElementById("searchInput");
+    const sortFilter = document.getElementById("sortFilter");
+
+    let movies = [];
+
+    async function fetchMovies(query) {
+      movieContainer.innerHTML = "<p>Loading...</p>";
+
+      const url = `https://www.omdbapi.com/?apikey=${API_KEY}&s=${query}`;
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (data.Search) {
+        movies = data.Search;
+        applySorting();
+        displayMovies(movies);
+      } else {
+        movieContainer.innerHTML = "<p>No results found.</p>";
+      }
+    }
+
+    function normalizeYear(year) {
+      const parsed = parseInt(year);
+      return isNaN(parsed) ? 0 : parsed;
+    }
+
+    function applySorting() {
+      switch (sortFilter.value) {
+        case "az":
+          movies.sort((a, b) => a.Title.localeCompare(b.Title));
+          break;
+        case "za":
+          movies.sort((a, b) => b.Title.localeCompare(a.Title));
+          break;
+        case "newest":
+          movies.sort((a, b) => normalizeYear(b.Year) - normalizeYear(a.Year));
+          break;
+        case "oldest":
+          movies.sort((a, b) => normalizeYear(a.Year) - normalizeYear(b.Year));
+          break;
+      }
+    }
+
+    function displayMovies(list) {
+      movieContainer.innerHTML = list
+        .map(
+          (movie) => `
+          <div class="movie-card" onclick="showDetails('${movie.imdbID}')">
+            <img src="${movie.Poster !== "N/A" ? movie.Poster : ""}" alt="${movie.Title}" />
+            <div class="movie-title">${movie.Title}</div>
+            <div class="movie-meta">${movie.Year} • ${movie.Type.toUpperCase()}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    async function showDetails(id) {
+      const url = `https://www.omdbapi.com/?apikey=${API_KEY}&i=${id}&plot=full`;
+      const response = await fetch(url);
+      const movie = await response.json();
+
+      displayMovieDetails(movie);
+    }
+
+    function displayMovieDetails(movie) {
+      const detailsContainer = document.getElementById("detailsContainer");
+
+      detailsContainer.innerHTML = `
+        <div class="details-flex">
+          <img src="${movie.Poster !== "N/A" ? movie.Poster : ""}" alt="${movie.Title}" />
+          <div>
+            <h2>${movie.Title}</h2>
+            <p><strong>Year:</strong> ${movie.Year}</p>
+            <p><strong>Rated:</strong> ${movie.Rated}</p>
+            <p><strong>Genre:</strong> ${movie.Genre}</p>
+            <p><strong>Runtime:</strong> ${movie.Runtime}</p>
+            <p><strong>Director:</strong> ${movie.Director}</p>
+            <p><strong>Actors:</strong> ${movie.Actors}</p>
+            <p><strong>IMDB Rating:</strong> ${movie.imdbRating}</p>
+            <button class="fav-btn" onclick="toggleFavorite('${movie.imdbID}', '${movie.Title}', '${movie.Poster}')">
+              <span>❤️</span> Add to Favorites
+            </button>
+          </div>
+        </div>
+        <div class="plot-text"><strong>Plot:</strong> ${movie.Plot}</div>
+      `;
+
+      document.getElementById("detailsModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("detailsModal").style.display = "none";
+    }
+
+    window.addEventListener("click", (e) => {
+      const modal = document.getElementById("detailsModal");
+      if (e.target === modal) modal.style.display = "none";
+    });
+
+    // Local favorites (can be swapped with backend later)
+    function toggleFavorite(id, title, poster) {
+      let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+      const exists = favorites.some(f => f.id === id);
+
+      if (!exists) {
+        favorites.push({ id, title, poster });
+      } else {
+        favorites = favorites.filter(f => f.id !== id);
+      }
+
+      localStorage.setItem("favorites", JSON.stringify(favorites));
+      loadFavorites();
+    }
+
+    function loadFavorites() {
+      const favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+      document.getElementById("favoritesContainer").innerHTML = favorites.length
+        ? favorites
+            .map(
+              fav => `
+              <div class="movie-card" onclick="showDetails('${fav.id}')">
+                <img src="${fav.poster !== "N/A" ? fav.poster : ""}" alt="${fav.title}" />
+                <div class="movie-title">${fav.title}</div>
+                <div class="movie-meta">Favorite • Saved</div>
+              </div>
+            `
+            )
+            .join("")
+        : "<p class='movie-meta'>No favorites yet. Add some from the details view.</p>";
+    }
+
+    async function loadTrending() {
+      const keywords = ["Avengers", "Batman", "Star Wars", "Spider-Man", "Jurassic"];
+      let trending = [];
+
+      for (const word of keywords) {
+        const url = `https://www.omdbapi.com/?apikey=${API_KEY}&s=${word}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        if (data.Search) trending.push(...data.Search.slice(0, 2));
+      }
+
+      document.getElementById("trendingContainer").innerHTML = trending
+        .map(
+          movie => `
+          <div class="movie-card" onclick="showDetails('${movie.imdbID}')">
+            <img src="${movie.Poster !== "N/A" ? movie.Poster : ""}" alt="${movie.Title}" />
+            <div class="movie-title">${movie.Title}</div>
+            <div class="movie-meta">${movie.Year} • ${movie.Type.toUpperCase()}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    searchBtn.addEventListener("click", () => {
+      const query = searchInput.value.trim();
+      if (query) fetchMovies(query);
+    });
+
+    sortFilter.addEventListener("change", () => {
+      applySorting();
+      displayMovies(movies);
+    });
+
+    // Init
+    loadFavorites();
+    loadTrending();
+  </script>
+</body>
+</html>
